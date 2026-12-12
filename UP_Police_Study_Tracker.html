@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UP Police Constable Preparation Tracker</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#667085;--line:#e5e9f2;--blue:#2457d6;--green:#159768;--soft:#edf2ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Devanagari",sans-serif}
+header{background:linear-gradient(120deg,#142b62,#2457d6);color:white;padding:25px 18px 30px}
+.wrap{max-width:1050px;margin:auto;padding:0 15px}h1{margin:0 0 8px;font-size:clamp(22px,4vw,34px)}header p{margin:0;color:#e1e9ff}
+main{max-width:1050px;margin:-15px auto 40px;padding:0 15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:15px}
+.card,.subject{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 3px 12px #142b620a}
+.statnum{font-size:27px;font-weight:800}.muted{color:var(--muted);font-size:13px}
+.progress{height:11px;background:#e9edf5;border-radius:20px;overflow:hidden;margin:10px 0}.bar{height:100%;width:0;background:var(--green);transition:width .2s}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:15px 0}
+input[type=search]{flex:1;min-width:180px;padding:11px;border:1px solid var(--line);border-radius:9px;font-size:15px}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#e9eefc;color:#183b9b}button.danger{background:#fff0f0;color:#a32828}
+.subject{margin:12px 0;padding:0;overflow:hidden}.subjecthead{padding:15px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;background:#fbfcff;border-bottom:1px solid var(--line)}
+.subjecthead h2{font-size:18px;margin:0}.subjectbody{padding:6px 16px 12px}
+.topic{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid #f0f2f6;line-height:1.45}.topic:last-child{border-bottom:0}
+.topic input{width:19px;height:19px;accent-color:var(--green);flex-shrink:0;margin-top:1px}.topic.done span{text-decoration:line-through;color:#8992a3}
+.count{font-size:12px;color:var(--muted);white-space:nowrap}.note{background:#fff8e8;border:1px solid #f5e2ad;padding:13px;border-radius:12px;font-size:13px;line-height:1.5;margin:14px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stats .card:last-child{grid-column:span 2}.subjecthead{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>UP Police Constable — Study Tracker</h1>
+<p>आज से तैयारी शुरू करें • विषयवार टॉपिक पूरा करें • आपकी प्रगति अपने-आप सेव होगी</p>
+</div></header>
+<main>
+<div class="stats">
+ <div class="card"><div class="muted">कुल प्रगति</div><div class="statnum" id="percent">0%</div><div class="progress"><div class="bar" id="overallbar"></div></div><div class="muted" id="donecount">0 / 0 टॉपिक पूरे</div></div>
+ <div class="card"><div class="muted">पूरे किए गए टॉपिक</div><div class="statnum" id="done">0</div><div class="muted">चेकबॉक्स टिक करने पर बढ़ेंगे</div></div>
+ <div class="card"><div class="muted">बाकी टॉपिक</div><div class="statnum" id="left">0</div><div class="muted">रोज़ थोड़ा-थोड़ा आगे बढ़ें</div></div>
+</div>
+<div class="note"><b>जरूरी:</b> यह तैयारी के लिए बनाया गया विस्तृत टॉपिक ट्रैकर है, आधिकारिक chapter-wise weightage नहीं। UPPRPB की नवीनतम आधिकारिक अधिसूचना को अंतिम मानें। हर टॉपिक पढ़ने, प्रश्न हल करने और रिवीजन के बाद ही टिक करें। डेटा इसी ब्राउज़र/डिवाइस में सेव रहता है।</div>
+<div class="toolbar">
+ <input id="search" type="search" placeholder="टॉपिक खोजें…">
+ <button class="secondary" onclick="expandAll(true)">सब खोलें</button>
+ <button class="secondary" onclick="expandAll(false)">सब बंद करें</button>
+ <button class="secondary" onclick="exportData()">बैकअप डाउनलोड</button>
+ <button class="danger" onclick="resetAll()">रीसेट</button>
+</div>
+<div id="subjects"></div>
+<footer>UP Police Constable Preparation • अपना बैकअप समय-समय पर डाउनलोड करें।</footer>
+</main>
+<script>
+const syllabus = [
+{title:"सामान्य हिन्दी",items:[
+"हिन्दी वर्णमाला और वर्तनी","संज्ञा, सर्वनाम, विशेषण, क्रिया और अव्यय","लिंग, वचन, कारक","काल, वाच्य और पुरुष","संधि और संधि-विच्छेद","समास और समास-विग्रह","उपसर्ग और प्रत्यय","तत्सम और तद्भव","पर्यायवाची शब्द","विलोम शब्द","अनेक शब्दों के लिए एक शब्द","अनेकार्थी और समोच्चरित भिन्नार्थक शब्द","मुहावरे और लोकोक्तियाँ","वाक्य शुद्धि और अशुद्धि सुधार","वाक्यांश के लिए एक शब्द","विराम चिह्न","रस, छंद और अलंकार","अपठित गद्यांश","प्रमुख लेखक और रचनाएँ","हिन्दी भाषा एवं साहित्य का सामान्य ज्ञान"]},
+{title:"सामान्य ज्ञान / सामान्य अध्ययन",items:[
+"भारतीय इतिहास — प्राचीन भारत","भारतीय इतिहास — मध्यकालीन भारत","भारतीय इतिहास — आधुनिक भारत और स्वतंत्रता आंदोलन","भारतीय संविधान — प्रस्तावना और विशेषताएँ","मौलिक अधिकार, कर्तव्य और नीति-निर्देशक तत्व","राष्ट्रपति, उपराष्ट्रपति और प्रधानमंत्री","संसद और विधायिका","सर्वोच्च न्यायालय और उच्च न्यायालय","केंद्र-राज्य संबंध और संघीय व्यवस्था","भारतीय भूगोल — भौतिक स्वरूप","भारत की नदियाँ, झीलें और बाँध","जलवायु, मिट्टी, वन और कृषि","विश्व भूगोल — महाद्वीप, महासागर और देश","भारतीय अर्थव्यवस्था — मूल अवधारणाएँ","बैंकिंग, बजट, कर और योजनाएँ","सामान्य विज्ञान — भौतिक विज्ञान","सामान्य विज्ञान — रसायन विज्ञान","सामान्य विज्ञान — जीव विज्ञान","पर्यावरण और पारिस्थितिकी","कंप्यूटर और सूचना प्रौद्योगिकी","साइबर अपराध और साइबर सुरक्षा","मानवाधिकार और महिला/बाल सुरक्षा से जुड़े सामान्य तथ्य","भारत के पड़ोसी देश और अंतरराष्ट्रीय संगठन","पुरस्कार, सम्मान और खेल","महत्वपूर्ण दिवस और पुस्तकें/लेखक","राष्ट्रीय एवं अंतरराष्ट्रीय समसामयिक घटनाएँ","उत्तर प्रदेश का इतिहास और संस्कृति","उत्तर प्रदेश का भूगोल — नदियाँ, जिले, कृषि","उत्तर प्रदेश की अर्थव्यवस्था और प्रमुख योजनाएँ","उत्तर प्रदेश प्रशासन, पुलिस और महत्वपूर्ण संस्थान"]},
+{title:"संख्यात्मक एवं मानसिक योग्यता (गणित)",items:[
+"संख्या पद्धति","पूर्णांक, भिन्न और दशमलव","लघुत्तम समापवर्त्य (LCM) और महत्तम समापवर्तक (HCF)","सरलीकरण और BODMAS","वर्ग, वर्गमूल और घनमूल","घातांक और करणी","अनुपात और समानुपात","प्रतिशत","औसत","लाभ और हानि","छूट","साधारण ब्याज","चक्रवृद्धि ब्याज","समय और कार्य","नल और टंकी","समय, चाल और दूरी","ट्रेन और नाव-धारा आधारित प्रश्न","मिश्रण और आरोप","साझेदारी","आयु संबंधी प्रश्न","क्षेत्रमिति — परिमाप और क्षेत्रफल","घन, घनाभ, बेलन, शंकु और गोला","तालिका और आँकड़ों का विश्लेषण","ग्राफ आधारित प्रश्न"]},
+{title:"मानसिक अभिरुचि, बुद्धिलब्धि एवं तार्किक क्षमता (Reasoning)",items:[
+"सादृश्य (Analogy)","वर्गीकरण (Classification)","अक्षर श्रृंखला","संख्या श्रृंखला","मिश्रित श्रृंखला","Coding-Decoding","रक्त संबंध","दिशा और दूरी","क्रम एवं रैंकिंग","वर्णमाला परीक्षण","लुप्त संख्या और लुप्त अक्षर","गणितीय संक्रियाएँ","Venn Diagram","Syllogism / न्याय निगमन","कथन और निष्कर्ष","कथन और मान्यताएँ","निर्णय क्षमता","समस्या समाधान","बैठक व्यवस्था","पहेली (Puzzle)","घड़ी और कैलेंडर","दर्पण और जल प्रतिबिंब","कागज मोड़ना और काटना","आकृति/चित्र आधारित तर्क","स्थानिक दृश्यीकरण और मानसिक घुमाव"]},
+{title:"मानसिक अभिरुचि एवं पुलिस-सेवा उपयोगी विषय",items:[
+"सार्वजनिक हित और जनसेवा की भावना","कानून एवं व्यवस्था के प्रति समझ","साम्प्रदायिक सद्भाव","अपराध नियंत्रण की सामान्य समझ","कानून का शासन और निष्पक्षता","व्यावसायिक नैतिकता और ईमानदारी","महिला एवं कमजोर वर्गों के प्रति संवेदनशीलता","सामाजिक जिम्मेदारी और टीमवर्क","तनाव में निर्णय लेने की क्षमता","समकालीन सामाजिक मुद्दों की समझ"]}
+];
+const KEY="upPoliceTracker_v1";
+let state={};
+try{state=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){state={}}
+const root=document.getElementById("subjects");
+function render(){
+ root.innerHTML="";
+ syllabus.forEach((s,si)=>{
+  const sec=document.createElement("section");sec.className="subject";
+  const head=document.createElement("div");head.className="subjecthead";
+  const h=document.createElement("h2");h.textContent=s.title;
+  const c=document.createElement("span");c.className="count";c.id="count"+si;
+  head.append(h,c);head.style.cursor="pointer";head.onclick=()=>body.hidden=!body.hidden;
+  const body=document.createElement("div");body.className="subjectbody";
+  s.items.forEach((item,ti)=>{
+   const key=si+"-"+ti,lab=document.createElement("label");lab.className="topic";
+   const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!state[key];
+   const txt=document.createElement("span");txt.textContent=item;
+   if(cb.checked)lab.classList.add("done");
+   cb.addEventListener("change",()=>{state[key]=cb.checked;lab.classList.toggle("done",cb.checked);save();update()});
+   lab.append(cb,txt);body.append(lab);
+  });
+  sec.append(head,body);root.append(sec);
+ });
+ update();
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function update(){
+ let total=0,done=0;
+ syllabus.forEach((s,si)=>{let d=0;s.items.forEach((x,ti)=>{total++;if(state[si+"-"+ti]){done++;d++}});let el=document.getElementById("count"+si);if(el)el.textContent=d+" / "+s.items.length+" पूरे"});
+ let p=total?Math.round(done/total*100):0;
+ document.getElementById("percent").textContent=p+"%";document.getElementById("overallbar").style.width=p+"%";
+ document.getElementById("done").textContent=done;document.getElementById("left").textContent=total-done;
+ document.getElementById("donecount").textContent=done+" / "+total+" टॉपिक पूरे";
+}
+function expandAll(open){document.querySelectorAll(".subjectbody").forEach(x=>x.hidden=!open)}
+function resetAll(){if(confirm("क्या आप सभी टिक हटाकर प्रगति रीसेट करना चाहते हैं?")){state={};save();render()}}
+function exportData(){
+ const blob=new Blob([JSON.stringify({savedAt:new Date().toISOString(),state},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="up-police-tracker-backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+document.getElementById("search").addEventListener("input",e=>{
+ const q=e.target.value.toLowerCase();
+ document.querySelectorAll(".topic").forEach(el=>{el.hidden=!el.textContent.toLowerCase().includes(q)});
+ document.querySelectorAll(".subject").forEach(sec=>{sec.hidden=!Array.from(sec.querySelectorAll(".topic")).some(x=>!x.hidden)});
+});
+render();
+</script>
+</body>
+</html>
